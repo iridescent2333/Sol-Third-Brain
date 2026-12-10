@@ -45,6 +45,30 @@ class SnapshotTests(unittest.TestCase):
                                               SimpleNamespace(view="evidence", id=identifier)))["evidence"]
             self.assertTrue(evidence["source"]["record"]["provenance"]["url"].startswith("https://"))
 
+    def test_legal_rules_require_version_and_matching_official_source(self):
+        rows = verify(RELEASE)
+        claim = next(row for row in rows if row["id"] == VIDEO_VIEW)
+        claim["claim_type"] = "legal_rule"
+        with self.assertRaisesRegex(ValueError, "legal version"):
+            validate(rows)
+        claim["legal"] = {
+            "jurisdiction": "fixture only", "legal_authority": "fixture authority",
+            "law_name": "fixture law", "article_number": "1", "promulgated_at": None,
+            "effective_from": "2025-01-01", "effective_to": None, "amendment_status": "unknown",
+            "official_source_url": "https://example.test/law", "verified_at": "2026-12-11",
+        }
+        with self.assertRaisesRegex(ValueError, "official legal source"):
+            validate(rows)
+        source_id = claim["source_refs"][0]["source_id"]
+        official = next(row for row in rows if row["id"] == source_id)
+        official["source_type"] = "public_reference"
+        official["source_tier"] = "official_reference"
+        official["provenance"] = {"url": claim["legal"]["official_source_url"]}
+        validate(rows)
+        claim["legal"]["effective_to"] = "2024-01-01"
+        with self.assertRaisesRegex(ValueError, "effective interval"):
+            validate(rows)
+
     def test_dangling_relation_rejected(self):
         rows = verify(RELEASE)
         claim = next(row for row in rows if row.get("claim_relations"))

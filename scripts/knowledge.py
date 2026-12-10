@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from datetime import date
 import hashlib
 import json
 import math
@@ -25,6 +26,9 @@ DISCIPLINES = {
 CLAIM_TYPES = {
     "definition", "theorem", "method", "worked_example", "historical_fact",
     "empirical_result", "author_argument", "source_account", "textual_context",
+    "fact", "formula", "mechanism", "theory", "hypothesis", "interpretation",
+    "historical_event", "legal_rule", "normative_claim", "argument", "counterargument",
+    "controversy", "research_question", "application",
 }
 SOURCE_TYPES = {"book", "course_material", "public_clipping", "public_reference", "public_video"}
 FRAMEWORKS = {
@@ -139,6 +143,12 @@ def validate(rows):
             source = sources.get(ref["source_id"])
             if not source or source["status"] == "catalog_only":
                 raise ValueError(f"{row['id']} lacks a reviewed source")
+        if row["claim_type"] == "legal_rule":
+            url = row["legal"]["official_source_url"]
+            if not any(sources[ref["source_id"]]["source_tier"] == "official_reference"
+                       and sources[ref["source_id"]]["provenance"].get("url") == url
+                       for ref in row["source_refs"]):
+                raise ValueError(f"{row['id']} lacks the cited official legal source")
 
 
 def check_source(row):
@@ -199,7 +209,7 @@ def check_knowledge(row):
         "claim_type", "topics", "summary", "source_refs",
     }
     if not required <= row.keys() <= required | {"aliases", "scope", "observations", "frameworks",
-                                                  "verification_status", "claim_relations"}:
+                                                  "verification_status", "claim_relations", "legal"}:
         raise ValueError("invalid knowledge fields")
     if row["claim_type"] not in CLAIM_TYPES or row["language"] not in {"zh", "en"}:
         raise ValueError("invalid claim type or language")
@@ -220,6 +230,10 @@ def check_knowledge(row):
         raise ValueError("unknown verification status")
     if "claim_relations" in row:
         check_claim_relations(row["claim_relations"])
+    if (row["claim_type"] == "legal_rule") != ("legal" in row):
+        raise ValueError("legal rules require the legal version fields")
+    if "legal" in row:
+        check_legal_rule(row["legal"])
     refs = row["source_refs"]
     if not isinstance(refs, list) or not refs:
         raise ValueError("missing source references")
@@ -228,6 +242,29 @@ def check_knowledge(row):
                 or not ID_PATTERN.fullmatch(ref["source_id"]) or not ref["source_id"].startswith("s-")
                 or not isinstance(ref["locator"], str) or not ref["locator"].strip()):
             raise ValueError("invalid source reference")
+
+
+def check_legal_rule(rule):
+    text_fields = {"jurisdiction", "legal_authority", "law_name", "article_number", "official_source_url"}
+    date_fields = {"promulgated_at", "effective_from", "effective_to", "verified_at"}
+    if not isinstance(rule, dict) or rule.keys() != text_fields | date_fields | {"amendment_status"}:
+        raise ValueError("invalid legal version fields")
+    if any(not isinstance(rule[field], str) or not rule[field].strip() for field in text_fields):
+        raise ValueError("invalid legal attribution or locator")
+    if not rule["official_source_url"].startswith("https://"):
+        raise ValueError("official legal source requires HTTPS")
+    if rule["amendment_status"] not in {"original", "amended", "repealed", "expired", "unknown"}:
+        raise ValueError("invalid legal amendment status")
+    dates = {}
+    for key in date_fields:
+        value = rule[key]
+        if value is None and key != "verified_at":
+            continue
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            raise ValueError("invalid legal date")
+        dates[key] = date.fromisoformat(value)
+    if {"effective_from", "effective_to"} <= dates.keys() and dates["effective_to"] < dates["effective_from"]:
+        raise ValueError("legal effective interval is reversed")
 
 
 def check_claim_relations(relations):
