@@ -613,6 +613,7 @@ def refresh(inventory, api, budget, daily=False):
         except (OSError, HTTPException, ValueError) as error:
             inventory["directories"][kind].update(status="partial_or_stale", checked_at=timestamp(),
                                                    reason=str(error)[:140])
+            run["failure_code"] = getattr(error, "code", None)
             run.update(status="stopped_directory_error", finished_at=timestamp(), requests=api.requests)
             return
         reconcile_directory(inventory, kind, entries, pages)
@@ -635,6 +636,7 @@ def refresh(inventory, api, budget, daily=False):
                     folder.update(status="partial_or_stale", reason=str(error)[:140])
             except (OSError, HTTPException, ValueError) as error:
                 folder.update(status="partial_or_stale", reason=str(error)[:140])
+                run["failure_code"] = getattr(error, "code", None)
                 run.update(status="stopped_request_error", finished_at=timestamp(), requests=api.requests,
                            resource_requests=run["page_budget"] - budget + 1)
                 return
@@ -663,6 +665,7 @@ def refresh(inventory, api, budget, daily=False):
         except (OSError, HTTPException, ValueError) as error:
             if folder["listed"]:
                 folder.update(status="partial_or_stale", reason=str(error)[:140])
+            run["failure_code"] = getattr(error, "code", None)
             end_status = "stopped_request_error"
             break
         finally:

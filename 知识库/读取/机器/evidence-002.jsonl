@@ -1,3 +1,11 @@
+{"id":"e-713d1299dadbe65c71bf","source_id":"s-b1ae8ae44e6996217a2a","locator":"P1 00:55–01:42","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-71dcd8b86f3356ab61eb","source_id":"s-549f25aff367e01c650f","locator":"5B Computational Objects","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-729bc8003ea9104c2367","source_id":"s-04d279ed86c2961eeab4","locator":"Bagging、随机森林和 Stacking","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-73dc1d250e708e31b480","source_id":"s-02d5b8d317a2dc1c46d6","locator":"L264–275","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-74af50521e79ec2ec002","source_id":"s-07a61a3434a3972d9134","locator":"P1 01:38–04:10","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-74f44a86b75bd4e8ae50","source_id":"s-549f25aff367e01c650f","locator":"10B Storage Allocation and Garbage Collection","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-751fcced275671863602","source_id":"s-2d47c8ac1af31d813d92","locator":"P5 37:14.360–37:50.200、49:37.480–50:51.570","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-765c7c121381bc14f31f","source_id":"s-29905bdfe68253542e05","locator":"L169–257","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-76c2c03bd80d98c4a8a1","source_id":"s-1141e1cb7cee31187a82","locator":"OEBPS/Text/part0046.html#1014501（郑和之后，再无郑和）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-7915e1d9a2c8e034c926","source_id":"s-02d5b8d317a2dc1c46d6","locator":"L277–290","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-7a54d7641192e6d06f0c","source_id":"s-2d47c8ac1af31d813d92","locator":"P6 10:14.840–11:20.706、35:01.466–36:29.080","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -25,6 +33,7 @@
 {"id":"e-9826fc1f6fe9c3a364ce","source_id":"s-29905bdfe68253542e05","locator":"L577–589，L663–686","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-9da94edc7f784f0998c8","source_id":"s-18431d837e9129a4b43d","locator":"index_split_069.html（出埃及记20:1–17）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-9e05b027bec3114cdc7a","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec1b.srt 26:25–29:47、30:17–34:05","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-9ee39e30cf092e9e8edc","source_id":"s-db3a9ae5e87f56119f00","locator":"Abstract，2020 US presidential election field experiment","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-a0611597a1570a435a7e","source_id":"s-2d47c8ac1af31d813d92","locator":"P1 28:19–29:58、32:54–33:37、38:44–39:45","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-a13fcbda9e78943f48f8","source_id":"s-66646958faa5ce348f12","locator":"P1 372.800–387.660 秒","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-a35b7409386b28f6d834","source_id":"s-3feca45b36bfa4b25fc7","locator":"OPS/chapter9.html（一般意识形态，德意志意识形态）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -75,6 +84,7 @@
 {"id":"e-d5fc390af71ef50da902","source_id":"s-805a58a31e07a7434ae5","locator":"第一节 CONTEXT OF STUDY，四类技术及其相互作用","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-d7e5e4843aa123c8488d","source_id":"s-851dfa64ff8f7d193ee4","locator":"L6；L10–15","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-d7e900a37181e6a71636","source_id":"s-c1a4628468ee2e0a6ac9","locator":"L304–307","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-d98adc16f9328e2086a5","source_id":"s-07a61a3434a3972d9134","locator":"P1 04:42–09:07","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-d99f7e2a47b6ddfc0e0b","source_id":"s-220220cd1c9510590e93","locator":"L1；L14","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-da699c328801bd333140","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec6b.srt 22:00.000–23:12.944、32:03.888–32:39.680","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-db7686ec7040383c8781","source_id":"s-b1ae8ae44e6996217a2a","locator":"P1 04:08–04:38、05:00–05:17","relation":"cites","source_status":"partially_reviewed","support_verified":null}

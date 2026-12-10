@@ -11,6 +11,8 @@ def write_machine_index(path, manifest, records, locations):
     sources = {row["id"]: row for row in records if row["record_type"] == "source"}
     claims = [row for row in records if row["record_type"] == "knowledge"]
     evidence = {}
+    claims_by_id = {row["id"]: row for row in claims}
+    relations = []
     concepts = defaultdict(set)
     lineage = []
     candidate_groups = defaultdict(list)
@@ -34,7 +36,20 @@ def write_machine_index(path, manifest, records, locations):
                              if row.get("scope", "").startswith("已通过独立自动字幕证据复核。")
                              else "legacy_unspecified")
             node.update(claim_type=row["claim_type"], evidence_ids=sorted(set(cites)),
-                        verification_status=review_status)
+                        verification_status=row.get("verification_status", review_status))
+            for relation in row.get("claim_relations", []):
+                object_id = relation["target_id"]
+                relation_id = stable_id("r", row["id"], relation["predicate"], object_id)
+                other_refs = claims_by_id[object_id]["source_refs"]
+                edge = {"id": relation_id, "subject_id": row["id"], "object_id": object_id,
+                        "predicate": relation["predicate"], "relation_origin": relation["relation_origin"],
+                        "verification_status": relation["verification_status"], "scope": relation["scope"],
+                        "evidence_ids": sorted(set(cites) | {
+                            stable_id("e", ref["source_id"], ref["locator"]) for ref in other_refs
+                        })}
+                revision = digest(json.dumps(edge, ensure_ascii=False, sort_keys=True,
+                                             separators=(",", ":")).encode("utf-8"))
+                relations.append({**edge, "revision_id": f"{relation_id}@{revision}"})
             candidate_groups[normalize(row["title"])].append(row["id"])
             for label in row["topics"]:
                 concepts[label].add(row["id"])
@@ -62,6 +77,12 @@ def write_machine_index(path, manifest, records, locations):
     files = {}
     datasets = {"records": lineage, "evidence": sorted(evidence.values(), key=lambda row: row["id"]),
                 "topics": topic_rows, "review_queue": review}
+    if relations:
+        datasets["relations"] = sorted(relations, key=lambda edge: edge["id"])
+        coverage["claim_relations"] = len(relations)
+        coverage["verified_conflicts"] = sum(edge["predicate"] == "contradicts"
+                                             and edge["verification_status"] == "source_grounded"
+                                             for edge in relations)
     for name, rows in datasets.items():
         files[name] = []
         buffer = bytearray()

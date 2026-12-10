@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -61,10 +62,16 @@ def get_bytes(url):
         return response.read()
 
 
+class PlatformError(ValueError):
+    def __init__(self, code, path):
+        self.code = code
+        super().__init__(f"B站返回 {code}，无法读取 {path}")
+
+
 def endpoint(path, **params):
     obj = json.loads(get_bytes(API + path + "?" + urlencode(params)))
     if obj.get("code") != 0 or not isinstance(obj.get("data"), dict):
-        raise ValueError(f"B站返回 {obj.get('code')}，无法读取 {path}")
+        raise PlatformError(obj.get("code"), path)
     return obj["data"]
 
 
@@ -95,7 +102,7 @@ def source_url(url):
     return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
 
 
-def official_subtitles(bvid, page):
+def official_subtitles(bvid, page, *, permitted=True):
     data = endpoint("/x/player/v2", bvid=bvid, cid=page["cid"])
     captions = (data.get("subtitle") or {}).get("subtitles") or []
     tracks = [track for track in captions if track.get("subtitle_url")]
@@ -103,6 +110,8 @@ def official_subtitles(bvid, page):
         return None
     tracks.sort(key=lambda track: ("zh" not in str(track.get("lan", "")),
                                    str(track.get("lan", "")).startswith("ai-")))
+    if not permitted:
+        return {"permission_required": True}
     track = tracks[0]
     url = str(track["subtitle_url"])
     if url.startswith("//"):
@@ -155,19 +164,24 @@ def imported_subtitles(path, url, page, language):
     }
 
 
-def audio_text(bvid, page, model, scratch):
+def audio_text(bvid, page, model, scratch, local_audio=None):
     import av
     import numpy as np
 
     number = int(page["page"])
     with tempfile.TemporaryDirectory(prefix="bili-audio-", dir=scratch) as audio_folder:
         template = str(Path(audio_folder) / "audio.%(ext)s")
-        subprocess.run([sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-playlist",
-                        "--quiet", "-f", "bestaudio", "-o", template, "--",
-                        f"{VIDEO}{bvid}/?p={number}"],
-                       check=True, timeout=1200, stdin=subprocess.DEVNULL)
-        audio = next((path for path in Path(audio_folder).glob("audio.*")
-                      if path.suffix in {".m4a", ".mp4", ".webm", ".opus", ".aac", ".mp3"}), None)
+        if local_audio is None:
+            subprocess.run([sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-playlist",
+                            "--quiet", "--retries", "0", "--fragment-retries", "0",
+                            "-f", "bestaudio", "-o", template, "--",
+                            f"{VIDEO}{bvid}/?p={number}"],
+                           check=True, timeout=1200, stdin=subprocess.DEVNULL,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            audio = next((path for path in Path(audio_folder).glob("audio.*")
+                          if path.suffix in {".m4a", ".mp4", ".webm", ".opus", ".aac", ".mp3"}), None)
+        else:
+            audio = local_audio
         if audio is None:
             raise ValueError(f"P{number} 缺少公开可读音频")
         with audio.open("rb") as stream:
@@ -231,10 +245,22 @@ def existing_parts(target, bvid, pages):
     return parts
 
 
-def transcribe(bvid, model_root, selected=None, imported=None, language=None, captions_only=False):
+def transcribe(bvid, model_root, selected=None, imported=None, language=None, captions_only=False,
+               *, scheduled=False, audio_seconds=0, cpu_threads=2):
     view = get_view(bvid)
     pages = {int(page["page"]): page for page in view["pages"]}
+    if scheduled and sum(int(page["duration"]) for page in pages.values()) <= 300:
+        return {"status": "excluded_duration", "audio_seconds": 0}
+    if len(pages) != len(view["pages"]) or len({page["cid"] for page in pages.values()}) != len(pages):
+        raise ValueError("视频分 P 身份重复")
     chosen = sorted(set(selected or pages))
+    audio_used = 0
+    missing = []
+    permission_needed = []
+    permissions = HOME / "asr-authorizations.json"
+    approvals = json.loads(permissions.read_bytes()) if scheduled and permissions.is_file() else {}
+    source_published_at = (datetime.fromtimestamp(view["pubdate"], timezone.utc).isoformat()
+                           if type(view.get("pubdate")) is int and view["pubdate"] > 0 else None)
     imported = imported or {}
     if set(chosen) - pages.keys() or imported.keys() - set(chosen):
         raise ValueError("指定分P不存在，或 SRT 分P不在本次选择范围内")
@@ -253,17 +279,40 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
                 path, url = imported[number]
                 text = imported_subtitles(path, url, page, language)
             else:
-                text = official_subtitles(bvid, page)
+                entry = approvals.get(f"{bvid}:{page['cid']}", {})
+                permitted = not scheduled or bool(entry.get("caption_permission_basis"))
+                text = official_subtitles(bvid, page, permitted=permitted)
+                if text and text.get("permission_required"):
+                    permission_needed.append(number)
+                    text = None
             if text is None:
-                if captions_only:
+                local_audio = None
+                if scheduled:
+                    if entry:
+                        name = entry.get("file")
+                        audio_directory = HOME / "audio"
+                        if (isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_.-]+", name)
+                                and name not in {".", ".."} and entry.get("permission_basis")
+                                and int(page["duration"]) <= audio_seconds - audio_used):
+                            path = audio_directory / name
+                            if path.is_file() and path.resolve().parent == audio_directory.resolve():
+                                with path.open("rb") as stream:
+                                    if hashlib.file_digest(stream, "sha256").hexdigest() == entry.get("sha256"):
+                                        local_audio = path
+                    if local_audio is None:
+                        missing.append(number)
+                        continue
+                    audio_used += int(page["duration"])
+                elif captions_only:
                     raise ValueError(f"P{number} 没有可访问的平台字幕")
-                print(f"{bvid} P{number}: 开始处理公开音轨", flush=True)
+                if not scheduled:
+                    print(f"{bvid} P{number}: 开始处理公开音轨", flush=True)
                 if model is None:
                     from faster_whisper import WhisperModel
 
                     model = WhisperModel(str(model_dir(model_root)), device="cpu", compute_type="int8",
-                                         cpu_threads=8, local_files_only=True)
-                text = audio_text(bvid, page, model, HOME)
+                                         cpu_threads=cpu_threads, num_workers=1, local_files_only=True)
+                text = audio_text(bvid, page, model, HOME, local_audio)
             parts[number] = {
                 "page": number,
                 "cid": page["cid"],
@@ -288,9 +337,18 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
                 "completeness": completeness,
                 "part_count": len(pages),
+                "expected_parts": [{"page": n, "cid": pages[n]["cid"], "duration_seconds": int(pages[n]["duration"])}
+                                   for n in sorted(pages)],
                 "parts": [parts[key] for key in sorted(parts)],
             })
-            print(f"{bvid} P{number}: {text['method']}，{len(text['segments'])} 段，待核查", flush=True)
+            if not scheduled:
+                print(f"{bvid} P{number}: {text['method']}，{len(text['segments'])} 段，待核查", flush=True)
+        if scheduled:
+            return {"status": "transcribed" if len(parts) == len(pages) else
+                    "permission_required" if permission_needed else "missing_parts",
+                    "parts_expected": len(pages), "parts_available": len(parts),
+                    "missing_pages": missing, "permission_needed_pages": permission_needed,
+                    "source_published_at": source_published_at, "audio_seconds": audio_used}
         print(f"{bvid}: 本机有 {len(parts)}/{len(pages)} 个分P的文本")
 
 
@@ -308,6 +366,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bvid")
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL)
+    parser.add_argument("--scheduled", action="store_true", help="后台模式只转写经过许可登记的本机音频")
+    parser.add_argument("--audio-seconds", type=int, default=0)
+    parser.add_argument("--cpu-threads", type=int, default=2)
     parser.add_argument("--part", type=int, action="append", help="指定分P，可重复。默认检查所有分P")
     parser.add_argument("--captions-only", action="store_true", help="缺少字幕时停止，关闭音频转写")
     parser.add_argument("--srt", action="append", default=[], help="导入公开 SRT，格式为 分P编号=文件路径")
@@ -323,7 +384,16 @@ def main():
             raise ValueError("每份导入字幕必须提供来源地址")
         imported = {page: (Path(path), urls[page]) for page, path in paths.items()}
         selected = args.part or list(imported) or None
-        transcribe(args.bvid, args.model_dir, selected, imported, args.language, args.captions_only)
+        if args.audio_seconds < 0 or not 1 <= args.cpu_threads <= 8:
+            raise ValueError("后台资源预算无效")
+        result = transcribe(args.bvid, args.model_dir, selected, imported, args.language, args.captions_only,
+                            scheduled=args.scheduled, audio_seconds=args.audio_seconds, cpu_threads=args.cpu_threads)
+        if result is not None:
+            print(json.dumps(result))
+    except (PlatformError, HTTPError) as error:
+        if args.scheduled:
+            print(json.dumps({"status": "platform_error", "failure_code": error.code, "audio_seconds": 0}))
+        parser.exit(1, f"{args.bvid}: {error}\n")
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{args.bvid}: {error}\n")
 

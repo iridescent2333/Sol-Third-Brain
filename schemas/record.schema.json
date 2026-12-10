@@ -307,6 +307,77 @@
               "science_foundations"
             ]
           }
+        },
+        "verification_status": {
+          "enum": [
+            "extracted",
+            "source_grounded",
+            "independently_verified",
+            "disputed",
+            "outdated",
+            "superseded",
+            "retracted",
+            "unverified"
+          ]
+        },
+        "claim_relations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "type": "string",
+                "pattern": "^k-[a-f0-9]{20}$"
+              },
+              "predicate": {
+                "enum": [
+                  "is_a",
+                  "part_of",
+                  "defines",
+                  "requires",
+                  "extends",
+                  "supports",
+                  "contradicts",
+                  "qualifies",
+                  "derived_from",
+                  "cites",
+                  "applies_to",
+                  "alternative_to",
+                  "precedes",
+                  "supersedes",
+                  "influences",
+                  "critiques",
+                  "explains",
+                  "analogous_to"
+                ]
+              },
+              "relation_origin": {
+                "enum": [
+                  "editorial_analysis",
+                  "source_explicit"
+                ]
+              },
+              "verification_status": {
+                "enum": [
+                  "source_grounded",
+                  "unverified"
+                ]
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "target_id",
+              "predicate",
+              "relation_origin",
+              "verification_status",
+              "scope"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [

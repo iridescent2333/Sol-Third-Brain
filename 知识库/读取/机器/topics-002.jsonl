@@ -1,3 +1,13 @@
+{"id":"t-2ccfab0c0f507e7b6d87","label":"国家理论","relation":"tagged_with","knowledge_ids":["k-224e0de660d5400012ba"]}
+{"id":"t-fc89f8154f6563e67462","label":"图形语言","relation":"tagged_with","knowledge_ids":["k-420e16b0b981a891199e"]}
+{"id":"t-eed3db7563ff2c6adc7b","label":"土木堡之变","relation":"tagged_with","knowledge_ids":["k-445e968b676f2f7a19f7"]}
+{"id":"t-d8eb8ebcff2fdcc1fd92","label":"垃圾收集","relation":"tagged_with","knowledge_ids":["k-34d0177ffe7285e912a1"]}
+{"id":"t-35153683e85b5e617d81","label":"基尼不纯度","relation":"tagged_with","knowledge_ids":["k-0601addf381c4622838c","k-4a5a8c3e719687e3c082","k-56fef42a533ce80c5c04"]}
+{"id":"t-ce8b58cfe5891bdcf82b","label":"增益率","relation":"tagged_with","knowledge_ids":["k-0601addf381c4622838c","k-4a5a8c3e719687e3c082","k-c972d85b7815aeeb2b4a"]}
+{"id":"t-b345ba39a3d4f872b440","label":"声明式知识","relation":"tagged_with","knowledge_ids":["k-5ee901123a1576b15895"]}
+{"id":"t-58735af7f1eaf9c90091","label":"复杂度","relation":"tagged_with","knowledge_ids":["k-3d935686a30edd99c000"]}
+{"id":"t-f434d0e2b18b62f5531a","label":"多分类","relation":"tagged_with","knowledge_ids":["k-e60def5975a47848e256"]}
+{"id":"t-238315221dae3f386a25","label":"大数定律","relation":"tagged_with","knowledge_ids":["k-e42df00ae081e81102ba"]}
 {"id":"t-4a87a604e7cb1fe816a4","label":"大数据","relation":"tagged_with","knowledge_ids":["k-0b2754558507ffd12a8e"]}
 {"id":"t-049051cacfc11a1cde56","label":"媒体评论","relation":"tagged_with","knowledge_ids":["k-157805491661c94081f6"]}
 {"id":"t-49ecd0e342d6d23bd00d","label":"字段","relation":"tagged_with","knowledge_ids":["k-209f9878b75ce1a491d9"]}
@@ -19,6 +29,7 @@
 {"id":"t-37979829426b0cdbdb27","label":"工作区","relation":"tagged_with","knowledge_ids":["k-f40c833d2aebdc8b1e01"]}
 {"id":"t-df2d22523e4cfcf226cb","label":"工资劳动","relation":"tagged_with","knowledge_ids":["k-96f5f21db3e589949904"]}
 {"id":"t-5eb8910503e02b9b7cc6","label":"巴迪欧","relation":"tagged_with","knowledge_ids":["k-578a4c73d18b250ebff8"]}
+{"id":"t-b3f2f818ae6315022c53","label":"平台权限","relation":"tagged_with","knowledge_ids":["k-03f96fbc2da79ab9a98c","k-d623147fd4bf3f883d14"]}
 {"id":"t-8cd087458680f11c514b","label":"平均阻尼","relation":"tagged_with","knowledge_ids":["k-94bd37507d09e95930d1"]}
 {"id":"t-d011f328ef3aeb47ec65","label":"平方损失","relation":"tagged_with","knowledge_ids":["k-3ebae7c16494cef4bcce"]}
 {"id":"t-aa373bf23bc9f8fba3c6","label":"年度流量","relation":"tagged_with","knowledge_ids":["k-391e04d074d19f85c715"]}
@@ -29,6 +40,7 @@
 {"id":"t-18045b8c40f135cd3812","label":"延迟","relation":"tagged_with","knowledge_ids":["k-e9aaf62fc137c09fa093"]}
 {"id":"t-8fe41e67475d347d2b81","label":"延迟实参","relation":"tagged_with","knowledge_ids":["k-fc20c52a090f7d774b21"]}
 {"id":"t-0a57140ae8c81c25d593","label":"异化","relation":"tagged_with","knowledge_ids":["k-0aa747834fab6bae92a9"]}
+{"id":"t-69b8b47013213a653d40","label":"异议","relation":"tagged_with","knowledge_ids":["k-9998f8949ebdace09bc5"]}
 {"id":"t-92eab71e4cc676fa0c89","label":"弱学习器","relation":"tagged_with","knowledge_ids":["k-9c08ec3de401fcd6b67b"]}
 {"id":"t-3e60fc2141cc6d15be61","label":"德里达","relation":"tagged_with","knowledge_ids":["k-8af55991e1e269283be8","k-965bf8302705068ed1a3"]}
 {"id":"t-ac40df9b90028814b292","label":"思想史","relation":"tagged_with","knowledge_ids":["k-2325f67bf237b8211243","k-f93f080e659049470b07","k-ff20910daa58f8e7150d"]}
@@ -57,6 +69,8 @@
 {"id":"t-3a17eff88cc12053a3d9","label":"政治哲学","relation":"tagged_with","knowledge_ids":["k-2325f67bf237b8211243","k-2bbb7eae5cbe0be1785d","k-b0f4bc29780373149e90"]}
 {"id":"t-bb9636f93fcbe51af1f3","label":"政治经济学","relation":"tagged_with","knowledge_ids":["k-48d03506647de73495e9","k-96f5f21db3e589949904","k-adb42bf57b9c4ea7482c"]}
 {"id":"t-9a81fa338ecde1d9bf1f","label":"数值计算","relation":"tagged_with","knowledge_ids":["k-94bd37507d09e95930d1","k-9cb8e3213b59254a79d7"]}
+{"id":"t-c02ec769ad97c2063c87","label":"数字公共空间","relation":"tagged_with","knowledge_ids":["k-3441bd9e55d5678c5a85"]}
+{"id":"t-54a0a171ea4cb8af60e7","label":"数字治理","relation":"tagged_with","knowledge_ids":["k-03f96fbc2da79ab9a98c","k-d623147fd4bf3f883d14"]}
 {"id":"t-87d53563f0d8f38cc9ab","label":"数据倾斜","relation":"tagged_with","knowledge_ids":["k-a150537663c947cac866"]}
 {"id":"t-d17c179bd0b8bf5f90d1","label":"数据导入导出","relation":"tagged_with","knowledge_ids":["k-108b3108a3c79ffa70ab"]}
 {"id":"t-031cdb6387a4f82fd613","label":"数据导向编程","relation":"tagged_with","knowledge_ids":["k-6c202d26da7713d93c2d"]}
@@ -148,7 +162,7 @@
 {"id":"t-6258a5e24c6aeee9c2fd","label":"硬间隔","relation":"tagged_with","knowledge_ids":["k-7ccfcbd2109b1e3f141c"]}
 {"id":"t-a86bf034a3b30add8979","label":"社会保障","relation":"tagged_with","knowledge_ids":["k-b8a8139eb21c174b6472"]}
 {"id":"t-6e9863ad72a238b867ed","label":"社会契约","relation":"tagged_with","knowledge_ids":["k-b0f4bc29780373149e90"]}
-{"id":"t-398a864b59e18884e028","label":"福柯","relation":"tagged_with","knowledge_ids":["k-2557642dbdb9d04e167a","k-6d6bbdf247656558ceb3","k-8874c1849a7c43e40a01","k-de624fbb61bab4d02d2e"]}
+{"id":"t-398a864b59e18884e028","label":"福柯","relation":"tagged_with","knowledge_ids":["k-2557642dbdb9d04e167a","k-6d6bbdf247656558ceb3","k-8874c1849a7c43e40a01","k-b06f2cb23f0c35eeb3b7","k-d817db249e0fbfe49761","k-de624fbb61bab4d02d2e"]}
 {"id":"t-6d7a6f44fde7acf3c9e3","label":"离散积分","relation":"tagged_with","knowledge_ids":["k-bd9ea9f1d5a85331c6a1"]}
 {"id":"t-fbe334e6d144b8f98119","label":"科学方法","relation":"tagged_with","knowledge_ids":["k-e163c89bd9d29d82f36a"]}
 {"id":"t-41178fecd8cbd4566977","label":"移情","relation":"tagged_with","knowledge_ids":["k-cd4fb8e5456bfbab1e45"]}
@@ -166,6 +180,7 @@
 {"id":"t-ff38df65c150dda43eb4","label":"精神练习","relation":"tagged_with","knowledge_ids":["k-9999fbf95fe28921d17e"]}
 {"id":"t-f79dc140574f4cd39dd5","label":"线性回归","relation":"tagged_with","knowledge_ids":["k-4d75dcf436a17b609f23"]}
 {"id":"t-ce3df931927bd92f9868","label":"组合","relation":"tagged_with","knowledge_ids":["k-420e16b0b981a891199e","k-e32495fdd24ec97be5a9"]}
+{"id":"t-588ac60234f6cd28cbd0","label":"组织沟通","relation":"tagged_with","knowledge_ids":["k-183d8cd7b63499c21b09"]}
 {"id":"t-ca6be14b725a8c0aed32","label":"经济发展","relation":"tagged_with","knowledge_ids":["k-520fca8018234b636cb3"]}
 {"id":"t-7fca729bdbcd04e47005","label":"经济史","relation":"tagged_with","knowledge_ids":["k-354cb63878fba2282291"]}
 {"id":"t-35598cb3f62041c26644","label":"经济增长","relation":"tagged_with","knowledge_ids":["k-e9af43a38762f7918c6f"]}
@@ -175,20 +190,3 @@
 {"id":"t-c95c5c5098d3e348b549","label":"统计量","relation":"tagged_with","knowledge_ids":["k-3900f5affd4eec942996"]}
 {"id":"t-49f1e2b9d18b55b5c884","label":"继承","relation":"tagged_with","knowledge_ids":["k-965bf8302705068ed1a3"]}
 {"id":"t-08a4437a7b30c42c4575","label":"编译","relation":"tagged_with","knowledge_ids":["k-2775049fd29878654eca"]}
-{"id":"t-90ca97f756dac19c5e2c","label":"翻译史","relation":"tagged_with","knowledge_ids":["k-8cc19002bc6aa5aacfc9"]}
-{"id":"t-a4768faecb385ed91181","label":"聚合","relation":"tagged_with","knowledge_ids":["k-1b0a453c144ebaf05a7e"]}
-{"id":"t-44bc708ad50509c9b36e","label":"自传","relation":"tagged_with","knowledge_ids":["k-8c772bce476219afbcc3"]}
-{"id":"t-bf112a402ca5f15c8444","label":"自我完整感","relation":"tagged_with","knowledge_ids":["k-84555bac70c13d95a840"]}
-{"id":"t-c384d2716fb89cc925c1","label":"自我意识","relation":"tagged_with","knowledge_ids":["k-b2def5b2dbb8851b7217"]}
-{"id":"t-25893f0113ba62fbc7cf","label":"自我技术","relation":"tagged_with","knowledge_ids":["k-6d6bbdf247656558ceb3","k-de624fbb61bab4d02d2e"]}
-{"id":"t-37f2dd4cf9b6fe2f0dff","label":"范围扫描","relation":"tagged_with","knowledge_ids":["k-c83b731251f2a7af8077"]}
-{"id":"t-a15b0e6935607fbdae65","label":"范畴","relation":"tagged_with","knowledge_ids":["k-a3173803701c432043b3"]}
-{"id":"t-4f1d4b774ad643376984","label":"血缘","relation":"tagged_with","knowledge_ids":["k-76f31fa5ba453e7db368"]}
-{"id":"t-253fb75906c692ba3b0a","label":"行动","relation":"tagged_with","knowledge_ids":["k-76f31fa5ba453e7db368"]}
-{"id":"t-1123245d1bed08b2722d","label":"规则","relation":"tagged_with","knowledge_ids":["k-7bc4b731e1603dd13751"]}
-{"id":"t-dda634b53795c326a559","label":"规训","relation":"tagged_with","knowledge_ids":["k-2557642dbdb9d04e167a"]}
-{"id":"t-f31897dd1f8d6ac0eb72","label":"解释器","relation":"tagged_with","knowledge_ids":["k-b68aa396831a84152a94","k-fc20c52a090f7d774b21"]}
-{"id":"t-ba245a9361c5233ca3c5","label":"解释学","relation":"tagged_with","knowledge_ids":["k-0095023fabec98a6be5d"]}
-{"id":"t-ec7844e4991561dbe6e4","label":"计算对象","relation":"tagged_with","knowledge_ids":["k-40fa087fdef9dafee630"]}
-{"id":"t-54e7398f3f45261fdec0","label":"计算过程","relation":"tagged_with","knowledge_ids":["k-5ee901123a1576b15895"]}
-{"id":"t-19cdb318dfb728dd49a1","label":"认同","relation":"tagged_with","knowledge_ids":["k-bedad803b8e6ed2fda23","k-e1045ccbe67ea1f79f9f"]}

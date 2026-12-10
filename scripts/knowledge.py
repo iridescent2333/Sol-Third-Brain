@@ -36,6 +36,15 @@ SOURCE_TIERS = {
     "primary_text", "official_reference", "academic_secondary",
     "course_material", "interpretive_secondary",
 }
+RELATION_PREDICATES = {
+    "is_a", "part_of", "defines", "requires", "extends", "supports", "contradicts",
+    "qualifies", "derived_from", "cites", "applies_to", "alternative_to", "precedes",
+    "supersedes", "influences", "critiques", "explains", "analogous_to",
+}
+VERIFICATION_STATES = {
+    "extracted", "source_grounded", "independently_verified", "disputed", "outdated",
+    "superseded", "retracted", "unverified",
+}
 ID_PATTERN = re.compile(r"[sk]-[a-f0-9]{20}$")
 SHA_PATTERN = re.compile(r"[a-f0-9]{64}$")
 TERMS = re.compile(r"[a-z0-9]+(?:[.+#-][a-z0-9+#]+)*|[\u3400-\u9fff]+")
@@ -117,7 +126,11 @@ def validate(rows):
             raise ValueError(f"{row_id} {error}") from error
 
     seen = set()
+    claim_ids = {row["id"] for row in claims}
     for row in claims:
+        for relation in row.get("claim_relations", []):
+            if relation["target_id"] not in claim_ids or relation["target_id"] == row["id"]:
+                raise ValueError(f"{row['id']} invalid claim relation target {relation['target_id']}")
         signature = (normalize(row["title"]), normalize(row["summary"]))
         if signature in seen:
             raise ValueError(f"{row['id']} duplicate content")
@@ -185,7 +198,8 @@ def check_knowledge(row):
         "schema_version", "id", "record_type", "title", "discipline", "language",
         "claim_type", "topics", "summary", "source_refs",
     }
-    if not required <= row.keys() <= required | {"aliases", "scope", "observations", "frameworks"}:
+    if not required <= row.keys() <= required | {"aliases", "scope", "observations", "frameworks",
+                                                  "verification_status", "claim_relations"}:
         raise ValueError("invalid knowledge fields")
     if row["claim_type"] not in CLAIM_TYPES or row["language"] not in {"zh", "en"}:
         raise ValueError("invalid claim type or language")
@@ -202,6 +216,10 @@ def check_knowledge(row):
         raise ValueError("invalid study frameworks")
     if "observations" in row:
         check_observations(row["observations"])
+    if "verification_status" in row and row["verification_status"] not in VERIFICATION_STATES:
+        raise ValueError("unknown verification status")
+    if "claim_relations" in row:
+        check_claim_relations(row["claim_relations"])
     refs = row["source_refs"]
     if not isinstance(refs, list) or not refs:
         raise ValueError("missing source references")
@@ -210,6 +228,29 @@ def check_knowledge(row):
                 or not ID_PATTERN.fullmatch(ref["source_id"]) or not ref["source_id"].startswith("s-")
                 or not isinstance(ref["locator"], str) or not ref["locator"].strip()):
             raise ValueError("invalid source reference")
+
+
+def check_claim_relations(relations):
+    if not isinstance(relations, list) or not relations:
+        raise ValueError("invalid claim relations")
+    keys = set()
+    fields = {"target_id", "predicate", "relation_origin", "verification_status", "scope"}
+    for relation in relations:
+        if not isinstance(relation, dict) or relation.keys() != fields:
+            raise ValueError("invalid claim relation fields")
+        target = relation["target_id"]
+        predicate = relation["predicate"]
+        if not isinstance(target, str) or not ID_PATTERN.fullmatch(target) or not target.startswith("k-"):
+            raise ValueError("invalid claim relation target")
+        if predicate not in RELATION_PREDICATES or (target, predicate) in keys:
+            raise ValueError("invalid or duplicate relation predicate")
+        if relation["relation_origin"] not in {"editorial_analysis", "source_explicit"}:
+            raise ValueError("invalid claim relation origin")
+        if relation["verification_status"] not in {"source_grounded", "unverified"}:
+            raise ValueError("invalid claim relation verification status")
+        if not isinstance(relation["scope"], str) or not relation["scope"].strip():
+            raise ValueError("missing claim relation scope")
+        keys.add((target, predicate))
 
 
 def check_observations(observations):
