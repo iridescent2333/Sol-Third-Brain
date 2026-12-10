@@ -9,3 +9,6 @@
 {"technology":"agentic","status":"deferred","references":["agentic"],"reason":"本机查询和索引已可确定性执行，复杂研究需要权限受控的拆问评估。"}
 {"technology":"evaluation","status":"adopted","references":["beir","ragas"],"reason":"版本化人工指定目标 ID 评估，生成类指标留待独立答案标注。"}
 {"technology":"schema_governance","status":"adopted","references":["schema","prov","fair"],"reason":"版本 ID、可查来源、行级结构和跨行一致性双重验证。"}
+{"technology":"local_checkpointed_asr","status":"adopted","references":["faster-whisper"],"reason":"既有本机模型可生成带时码的中文证据，60 秒存检查点，受授权和日预算约束。"}
+{"technology":"explicit_claim_graph","status":"adopted","references":["prov","hipporag"],"reason":"先用带解释与证据的轻量 JSONL 连边，复杂多跳推理留待独立评估。"}
+{"technology":"bge_multilingual_embedding","status":"deferred","references":["bge-m3"],"reason":"当前排名测试尚不能衡量双语改写与无词面重合查询，待扩充独立样本后复测。"}

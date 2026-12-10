@@ -8,6 +8,7 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bili_noon as noon
@@ -79,6 +80,30 @@ class NoonTests(unittest.TestCase):
             self.assertEqual(fetch.call_count, 2)
             transcription.transcribe(A, model, scheduled=True)
             self.assertEqual(fetch.call_count, 2)
+
+    def test_asr_checkpoints_resume_without_inference_repetition(self):
+        class Model:
+            def transcribe(self, audio, **options):
+                cue = SimpleNamespace(start=1, end=2, text="证据", avg_logprob=-.4, no_speech_prob=.01)
+                return iter([cue]), SimpleNamespace(language="zh")
+
+        def fake_decode(audio, begin, end):
+            return range(end - begin)
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(transcription, "HOME", Path(directory)), \
+                patch.object(transcription, "decode_window", side_effect=fake_decode) as decode:
+            model_path = Path(directory)
+            (model_path / "model.bin").write_bytes(b"fixture")
+            part = {"cid": 21, "duration": 130}
+            audio = model_path / "fixture.wav"
+            arguments = (A, part, Model(), model_path, audio, "a" * 64)
+            result, spent = transcription.scheduled_audio_text(*arguments, 70)
+            self.assertIsNone(result)
+            self.assertEqual(spent, 70)
+            result, spent = transcription.scheduled_audio_text(*arguments, 60)
+            self.assertEqual(spent, 60)
+            self.assertEqual([row["start"] for row in result["segments"]], [1, 61, 71])
+            self.assertEqual(decode.call_count, 3)
 
     def test_worker_timeout_and_lock_recovery(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(noon, "HOME", Path(directory)):

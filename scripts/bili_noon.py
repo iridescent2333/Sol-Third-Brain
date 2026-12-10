@@ -92,14 +92,16 @@ def discover(state, by_video, sources, when):
     for bvid, rows in by_video.items():
         item = state["queue"].get(bvid)
         favorite = favorite_time(rows.get(BOQI, {}))
-        is_new = (bvid in old_queue or (bvid not in old_known and favorite
-                                       and cutoff <= favorite <= when))
+        fresh = (bvid not in old_known and favorite is not None
+                 and max(cutoff, when - timedelta(days=1)) <= favorite <= when)
+        is_new = fresh or bvid in old_queue
         if item is None:
             item = {"bvid": bvid, "discovered_at": when.isoformat(),
                     "lane": "new" if is_new else "backlog", "status": "queued", "attempts": 0}
             state["queue"][bvid] = item
-            counts["new" if is_new else "historical"] += 1
+            counts["new" if fresh else "migrated" if is_new else "historical"] += 1
         item["duration_observations"] = sorted({row["seconds"] for row in rows.values()})
+        item["presence"] = "seen_in_local_inventory"
         item["score"] = max(row["score"] for row in rows.values())
         item["source_published_at"] = item.get("source_published_at")
         if favorite and favorite <= when:
@@ -168,7 +170,7 @@ def transcript_bundle(bvid, source_id, previous):
                             "source_id": source_id, "cid": cid, "page": part["page"],
                             "start_ms": start, "end_ms": end, "original_text": raw_text,
                             "normalized_text": normalized, "language": part.get("language"),
-                            "transcript_origin": part["method"], "quality_flags": flags,
+                            "transcript_origin": part.get("subtitle_origin", part["method"]), "quality_flags": flags,
                             "processing_version": VERSION, "content_hash": segment_hash}
             records.append(record)
             group.append(record)
@@ -353,7 +355,7 @@ def process(state, current, sources, config, run, deadline, cached_only):
         save_queue(state)
         result = {"status": "worker_failed", "audio_seconds": 0}
         try:
-            audio_limit = audio_budget if bvid in audio_videos else 0
+            audio_limit = min(120, audio_budget) if bvid in audio_videos else 0
             interpreter = config["asr_python"] if audio_limit else None
             proc = stage(["scripts/bili_transcribe.py", bvid, "--scheduled", "--audio-seconds",
                           str(audio_limit), "--cpu-threads", str(config["asr_cpu_threads"])], timeout, run,
@@ -396,6 +398,12 @@ def process(state, current, sources, config, run, deadline, cached_only):
                 item["source_published_at"] = result["source_published_at"]
             if bundle and bundle["complete_parts"]:
                 item["status"] = "pending_semantic_review"
+                item.pop("last_error", None)
+            elif outcome == "asr_in_progress":
+                item["status"] = "queued"
+                item["attempts"] = 0
+                item["asr_in_progress_pages"] = result["asr_in_progress_pages"]
+                item.pop("last_error", None)
             else:
                 item["status"] = "blocked" if item["attempts"] >= config["max_retries"] else "retry"
                 item["last_error"] = outcome
@@ -447,13 +455,26 @@ def execute(args, run, deadline, scheduled_date):
     run["snapshot_id"] = sha256(raw).hexdigest()
     sources = published_sources(json.loads(raw))
     git_state(run, args.cached_only, deadline)
+    when = now()
+    initial = candidates()
+    counts = discover(state, initial, sources, when)
+    save_queue(state)
     if not args.cached_only and (state.get("network_not_before") or "") <= now().isoformat():
         collect(state, config, run, deadline, scheduled_date)
     elif not args.cached_only:
         run["errors"].append("platform_access_backoff")
+    for item in state["queue"].values():
+        if item["status"] == "fetching":
+            item["status"] = "retry"
+            item["attempts"] = max(0, item["attempts"] - 1)
+            item["last_error"] = "previous_run_interrupted"
     discovered = candidates()
-    counts = discover(state, discovered, sources, now())
+    counts.update(discover(state, discovered, sources, now()))
+    for bvid, item in state["queue"].items():
+        if bvid not in discovered:
+            item["presence"] = "current_coverage_unconfirmed"
     run["new_videos"] = counts["new"]
+    run["migrated_v1_candidates"] = counts["migrated"]
     run["historical_backfill"] = counts["historical"]
     run["eligible_videos"] = len(discovered)
     run["duplicate_videos"] = sum(len(rows) - 1 for rows in discovered.values())
@@ -471,7 +492,7 @@ def execute(args, run, deadline, scheduled_date):
         return "budget_exhausted"
     if run["errors"] or run["failed_items"]:
         return "partial_success"
-    return "success" if run["new_videos"] + run["historical_backfill"] + run["prepared_transcripts"] else "no_changes"
+    return "success" if run["new_videos"] + run["migrated_v1_candidates"] + run["historical_backfill"] + run["prepared_transcripts"] else "no_changes"
 
 
 def main():

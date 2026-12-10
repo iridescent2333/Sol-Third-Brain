@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sol Third Brain restricted local transcript segment",
+  "type": "object",
+  "properties": {
+    "segment_id": {
+      "type": "string",
+      "pattern": "^seg-[a-f0-9]{20}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^s-[a-f0-9]{20}$"
+    },
+    "cid": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "start_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "end_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "original_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "normalized_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "transcript_origin": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "processing_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "segment_id",
+    "source_id",
+    "cid",
+    "page",
+    "start_ms",
+    "end_ms",
+    "original_text",
+    "normalized_text",
+    "language",
+    "transcript_origin",
+    "quality_flags",
+    "processing_version",
+    "content_hash"
+  ],
+  "additionalProperties": false
+}

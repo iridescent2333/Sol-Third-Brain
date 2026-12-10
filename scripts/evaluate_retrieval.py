@@ -13,7 +13,7 @@ from knowledge import RELEASE, ROOT, digest, json_bytes, read_rows, verify
 from retrieval import rank, refresh
 
 
-def measure(db, engine, queries, known, limit, repeats):
+def measure(db, engine, queries, known, limit, repeats, *, filters=True):
     timings = []
     scores = []
     unanswered = []
@@ -23,7 +23,9 @@ def measure(db, engine, queries, known, limit, repeats):
             raise ValueError(f"fixture references unknown knowledge: {case['query']}")
         for _ in range(repeats):
             started = perf_counter()
-            result = rank(db, case["query"], engine, case.get("discipline"), case.get("framework"))
+            discipline = case.get("discipline") if filters else None
+            framework = case.get("framework") if filters else None
+            result = rank(db, case["query"], engine, discipline, framework)
             timings.append((perf_counter() - started) * 1000)
         hits = [hit[3] for hit in result[:limit]]
         if not wanted:
@@ -70,6 +72,7 @@ def main():
             noop_ms = (perf_counter() - started) * 1000
             metrics = {engine: measure(db, engine, queries, known, args.k, args.repeats)
                        for engine in ("baseline", "fts", "rrf")}
+            metrics["fts_without_filters"] = measure(db, "fts", queries, known, args.k, args.repeats, filters=False)
         result = {
             "k": args.k, "repeats": args.repeats, "queries": len(queries),
             "answerable_queries": sum(bool(case["relevant"]) for case in queries),

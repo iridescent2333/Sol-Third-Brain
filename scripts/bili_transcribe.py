@@ -108,8 +108,10 @@ def official_subtitles(bvid, page, *, permitted=True):
     tracks = [track for track in captions if track.get("subtitle_url")]
     if not tracks:
         return None
-    tracks.sort(key=lambda track: ("zh" not in str(track.get("lan", "")),
-                                   str(track.get("lan", "")).startswith("ai-")))
+    def platform_generated(track):
+        return str(track.get("lan", "")).startswith("ai-")
+
+    tracks.sort(key=lambda track: (platform_generated(track), "zh" not in str(track.get("lan", ""))))
     if not permitted:
         return {"permission_required": True}
     track = tracks[0]
@@ -129,6 +131,7 @@ def official_subtitles(bvid, page, *, permitted=True):
     return {
         "method": "official_subtitle",
         "language": track.get("lan"),
+        "subtitle_origin": "platform_generated" if platform_generated(track) else "public_caption_track",
         "segments": rows,
         "subtitle_sha256": hashlib.sha256(raw).hexdigest(),
         "text_source_url": clean_url,
@@ -213,6 +216,82 @@ def audio_text(bvid, page, model, scratch, local_audio=None):
     }
 
 
+def decode_window(audio, begin, end):
+    """Decode a bounded PCM interval without retaining earlier audio."""
+    import av
+    import numpy as np
+
+    samples = []
+    cursor = 0
+    with av.open(str(audio), mode="r") as container:
+        resampler = av.AudioResampler(format="s16", layout="mono", rate=16000)
+
+        def collect(frames):
+            nonlocal cursor
+            for frame in frames:
+                next_sample = cursor + frame.samples
+                if next_sample > begin and cursor < end:
+                    data = frame.to_ndarray().ravel()
+                    samples.append(data[max(0, begin - cursor):min(frame.samples, end - cursor)])
+                cursor = next_sample
+
+        for frame in container.decode(audio=0):
+            collect(resampler.resample(frame))
+            if cursor >= end:
+                break
+        if cursor < end:
+            collect(resampler.resample(None))
+    if not samples:
+        return np.empty(0, dtype=np.float32)
+    return np.concatenate(samples).astype(np.float32) / 32768
+
+
+def scheduled_audio_text(bvid, page, model, model_path, audio, audio_hash, budget):
+    rate = 16000
+    duration = int(page["duration"])
+    model_file = (model_path / "model.bin").stat()
+    identity = f"cpu-int8-vad-beam2-v1:{model_path.name}:{model_file.st_size}:{model_file.st_mtime_ns}"
+    key = hashlib.sha256(f"{audio_hash}:{identity}:{duration}".encode()).hexdigest()[:24]
+    checkpoint = HOME / "working" / "asr-checkpoints" / f"{bvid}-{page['cid']}-{key}.json"
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    state = (json.loads(checkpoint.read_bytes()) if checkpoint.is_file()
+             else {"offset": 0, "segments": [], "languages": []})
+    offset = state["offset"]
+    spent = 0
+    while offset < duration and spent < min(120, budget):
+        seconds = min(60, duration - offset, min(120, budget) - spent)
+        stop = offset + seconds
+        samples = decode_window(audio, offset * rate, stop * rate)
+        if len(samples) < seconds * rate:
+            if stop == duration and len(samples) >= max(0, seconds - 2) * rate:
+                pass
+            else:
+                raise ValueError("已授权本机音频与分 P 时长不符")
+        if len(samples):
+            segments, info = model.transcribe(samples, beam_size=2, vad_filter=True,
+                                               condition_on_previous_text=False)
+            for seg in segments:
+                start = round(offset + seg.start, 3)
+                end = min(stop, round(offset + seg.end, 3))
+                if seg.text.strip() and start < end:
+                    state["segments"].append({"start": start, "end": end, "text": seg.text.strip(),
+                                              "avg_logprob": seg.avg_logprob,
+                                              "no_speech_prob": seg.no_speech_prob})
+            state["languages"].append(info.language)
+        spent += seconds
+        offset = stop
+        state["offset"] = offset
+        save_transcript(checkpoint, state)
+    if offset < duration:
+        return None, spent
+    rows = state["segments"]
+    validate_segments(rows, duration)
+    languages = set(state["languages"]) - {None}
+    return {"method": "local_asr", "language": next(iter(languages)) if len(languages) == 1 else None,
+            "segments": rows, "audio_duration_seconds": duration, "audio_sha256": audio_hash,
+            "asr_windows": "60s_checkpointed_unreviewed"}, spent
+
+
 def save_transcript(target, result):
     with tempfile.NamedTemporaryFile(mode="w", dir=target.parent, prefix=target.stem + "-",
                                      suffix=".tmp", encoding="utf-8", delete=False) as stream:
@@ -257,6 +336,7 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
     audio_used = 0
     missing = []
     permission_needed = []
+    asr_in_progress = []
     permissions = HOME / "asr-authorizations.json"
     approvals = json.loads(permissions.read_bytes()) if scheduled and permissions.is_file() else {}
     source_published_at = (datetime.fromtimestamp(view["pubdate"], timezone.utc).isoformat()
@@ -271,6 +351,7 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
     with local_lock(target.with_suffix(".lck")):
         parts = existing_parts(target, bvid, pages)
         model = None
+        model_path = None
         for number in chosen:
             if number in parts and number not in imported:
                 continue
@@ -293,7 +374,7 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
                         audio_directory = HOME / "audio"
                         if (isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_.-]+", name)
                                 and name not in {".", ".."} and entry.get("permission_basis")
-                                and int(page["duration"]) <= audio_seconds - audio_used):
+                                and audio_seconds > audio_used):
                             path = audio_directory / name
                             if path.is_file() and path.resolve().parent == audio_directory.resolve():
                                 with path.open("rb") as stream:
@@ -302,7 +383,6 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
                     if local_audio is None:
                         missing.append(number)
                         continue
-                    audio_used += int(page["duration"])
                 elif captions_only:
                     raise ValueError(f"P{number} 没有可访问的平台字幕")
                 if not scheduled:
@@ -310,9 +390,18 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
                 if model is None:
                     from faster_whisper import WhisperModel
 
-                    model = WhisperModel(str(model_dir(model_root)), device="cpu", compute_type="int8",
+                    model_path = model_dir(model_root)
+                    model = WhisperModel(str(model_path), device="cpu", compute_type="int8",
                                          cpu_threads=cpu_threads, num_workers=1, local_files_only=True)
-                text = audio_text(bvid, page, model, HOME, local_audio)
+                if scheduled:
+                    text, seconds = scheduled_audio_text(bvid, page, model, model_path, local_audio,
+                                                         entry["sha256"], audio_seconds - audio_used)
+                    audio_used += seconds
+                    if text is None:
+                        asr_in_progress.append(number)
+                        continue
+                else:
+                    text = audio_text(bvid, page, model, HOME)
             parts[number] = {
                 "page": number,
                 "cid": page["cid"],
@@ -345,9 +434,11 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
                 print(f"{bvid} P{number}: {text['method']}，{len(text['segments'])} 段，待核查", flush=True)
         if scheduled:
             return {"status": "transcribed" if len(parts) == len(pages) else
+                    "asr_in_progress" if asr_in_progress else
                     "permission_required" if permission_needed else "missing_parts",
                     "parts_expected": len(pages), "parts_available": len(parts),
                     "missing_pages": missing, "permission_needed_pages": permission_needed,
+                    "asr_in_progress_pages": asr_in_progress,
                     "source_published_at": source_published_at, "audio_seconds": audio_used}
         print(f"{bvid}: 本机有 {len(parts)}/{len(pages)} 个分P的文本")
 
