@@ -1,12 +1,17 @@
 {"id":"e-0060eb62f6b2a85f913c","source_id":"s-07a61a3434a3972d9134","locator":"P1 12:46–13:25","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-0175fcff647496504ad8","source_id":"s-11e51f256c08b77ff611","locator":"PDF 第 113–115 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-01e9d8dd95dd2eb6dd1a","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec5b.srt 18:00.600–20:03.520","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0246a2f34f7b7d5f8ec7","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec7a.srt 51:30.520–53:20.288","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-02e4ec70314132781794","source_id":"s-549f25aff367e01c650f","locator":"3B Symbolic Differentiation and Quotation","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-03e601bb83a9fd2d8f5c","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 170–171 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-04579e5a1f6be5477c67","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec1a.srt 04:02–05:45、13:37–15:32","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-06391ab433f5e17c079c","source_id":"s-62e8336f61f58d521d5e","locator":"第1章 The Origins of Counter-democratic Design，PDF 第27–28页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-064bd4f2187bfd839495","source_id":"s-11d6416154f0923a5cc6","locator":"L368–378","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-064e0317a4be0ac85e4d","source_id":"s-11d6416154f0923a5cc6","locator":"L636–639","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-06518551e9bb8c8b5621","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 240–242 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-06f185be93d99464e7f6","source_id":"s-11e51f256c08b77ff611","locator":"PDF 第 154–156 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-079ad94fa186bd8cd71e","source_id":"s-f83b447697b8a45c3d80","locator":"P3 1.3 数据到理论 理论到数据，00:01–01:09、02:09–02:28、04:39–05:11","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-0806dc5f0b800e8cdb75","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 349–351 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-08e1cbd88ec9832c967d","source_id":"s-29905bdfe68253542e05","locator":"L533–575，L1108–1120","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0a109265c4272a9af031","source_id":"s-11d6416154f0923a5cc6","locator":"L408–422，L467–479","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0b5cabcbcd4138620b1d","source_id":"s-2d47c8ac1af31d813d92","locator":"P20 34:04.700–35:10.400、35:07.590–36:32.032、36:21.780–37:16.775","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -16,11 +21,15 @@
 {"id":"e-0dc6e3dec6fef0e55511","source_id":"s-e4e85f759fcafe29bd82","locator":"index_split_000.html#p65 至 #p75（意识形态和意识形态国家机器）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0dc769d8677f45440a77","source_id":"s-ef0bc273cc7891db1c15","locator":"text/part0020.html（第一卷第七章）、text/part0149.html（第三卷第二章）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0ecd72bc6234a64e77a1","source_id":"s-135fbbcffcafed1aa2b7","locator":"OEBPS/Acem_9780307719232_epub_c04_r1.htm（第4章）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-0f74abe6cf9b4467726c","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 53–55 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0fa00a7f695250f678dc","source_id":"s-02d5b8d317a2dc1c46d6","locator":"L298–299","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0fa3406f4f5ed9edcbd2","source_id":"s-f9d8636a997c82b826ac","locator":"Spark SQL, DataFrames and Datasets Guide","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-0fd3c8eb783ff420c9d6","source_id":"s-07a61a3434a3972d9134","locator":"P1 13:25–14:14","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-10bd9f7fcb54f10f0a33","source_id":"s-45ba679d10049ce464c1","locator":"PDF 第 136 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-10e96b5ac1453a9f1b93","source_id":"s-2d47c8ac1af31d813d92","locator":"P3 25:39–27:13、32:29–35:57","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-10eac9314d90417234b1","source_id":"s-549f25aff367e01c650f","locator":"7B Metacircular Evaluator, Part 2","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-114d61802c66ad92310e","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 92 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-14bc23772d3b1ae8d93f","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 313–314 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-153e8a3c68f9427c11f8","source_id":"s-2d47c8ac1af31d813d92","locator":"P3 05:45–06:10、10:30–15:55","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-1580f9ffcc38cb81dc7c","source_id":"s-549f25aff367e01c650f","locator":"3A Henderson Escher Example","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-15b950040978655e6f4b","source_id":"s-a5a3c55603d7dde82794","locator":"P1 02:48–03:23","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -39,6 +48,7 @@
 {"id":"e-1f0b0fbd2122f5270fea","source_id":"s-e00f43db4edaa664f3a6","locator":"OEBPS/Text/Section0215.xhtml（第一卷《实践论》）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-1faef97aafb66485c3e0","source_id":"s-2c45ccc42fef80a2d3f8","locator":"L16","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-2001762b350d8751347a","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec3a.srt 37:14.360–37:50.200、49:37.480–50:51.570","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-2048783851e832938aca","source_id":"s-29c9be334e2a1b214156","locator":"PDF 第 94–97 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-21fefbe290010fb06445","source_id":"s-d685dd0de402b443db77","locator":"index_split_000.html#p154 至 #p155（在哲学中成为马克思主义者容易吗）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-21ffac74d4ace216dc5f","source_id":"s-bb7e42c5a432100be06f","locator":"P2 00:12–01:22、03:27–04:54","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-2305193e222d1d698972","source_id":"s-2d47c8ac1af31d813d92","locator":"P7 18:46.976–19:59.536、26:28.816–27:23.440","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -53,6 +63,7 @@
 {"id":"e-2ccfa0ee82156841db43","source_id":"s-29905bdfe68253542e05","locator":"L692–763，L767–830","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-2ceab2baada8a4e129e1","source_id":"s-66646958faa5ce348f12","locator":"P1 344.000–360.340 秒","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-2ced532599a7b6758d60","source_id":"s-11d6416154f0923a5cc6","locator":"L148–174","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-2cf9de83f8a5e6129fe6","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 278–280 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-2e1d4ffa70e2829bdd3e","source_id":"s-135fbbcffcafed1aa2b7","locator":"OEBPS/Acem_9780307719232_epub_c03_r1.htm（第3章）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-2f5f955f3bb4dabd8fed","source_id":"s-11d6416154f0923a5cc6","locator":"L610–616","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-2f988cef479e87676259","source_id":"s-61ccd3f723ff99fb6acd","locator":"text/part0030.html（狂人日记，小序及正文第三节）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -63,7 +74,9 @@
 {"id":"e-35586707ba3b7e492e11","source_id":"s-4cb755f643fa25ef523d","locator":"Working with pull requests","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-35e8844877c8566f85b8","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec10b.srt 34:04.700–35:10.400、35:07.590–36:32.032、36:21.780–37:16.775","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-36300d0f8ecbbfa9079b","source_id":"s-39e9914fac33ac7e3e55","locator":"§4 运动刚体与钟的物理含义","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-3a7ad2ee0f90d72bdcf1","source_id":"s-29c9be334e2a1b214156","locator":"PDF 第 214–215 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-3b3d7e4674ce2c83e07f","source_id":"s-bc4cc2b0c3aa3a98e017","locator":"K-means 和轮廓系数","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-3b8a101bdc0c4465f8a8","source_id":"s-11e51f256c08b77ff611","locator":"PDF 第 240–242 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-3c21bab0d08837d0eb8b","source_id":"s-29905bdfe68253542e05","locator":"L866–949，L1064–1079","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-3c35a046b09f263d0657","source_id":"s-549f25aff367e01c650f","locator":"6B Streams, Part 2","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-3f843ac6d26fb547c73c","source_id":"s-037df2ba340f43e04ba8","locator":"index_split_013.html（话语的流向）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -75,10 +88,15 @@
 {"id":"e-45546ba094fdda56e732","source_id":"s-2d47c8ac1af31d813d92","locator":"P2 37:47–42:23、56:15–58:05","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-456e6886a9716b177e7f","source_id":"s-11d6416154f0923a5cc6","locator":"L641–643","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-462c6700f290542dfc1b","source_id":"s-2d47c8ac1af31d813d92","locator":"P9 56:29.664–57:17.280、68:58.288–69:41.104","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-4662ebde04d169b1278e","source_id":"s-11e51f256c08b77ff611","locator":"PDF 第 252–254 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-4689fc7ee7ad33453d33","source_id":"s-11d6416154f0923a5cc6","locator":"L184–193","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-46948e499ae9bf7d5d3d","source_id":"s-11e51f256c08b77ff611","locator":"PDF 第 100–102 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-47dd8d5fcb6506356e46","source_id":"s-6c5fc9da29e6efff523b","locator":"PDF 第 353–355 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-488e72e7899eae8a9479","source_id":"s-2d47c8ac1af31d813d92","locator":"P10 18:00.600–20:03.520","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-48ba3ac3e8b9eb0d4f5f","source_id":"s-205e41239ea776b127e9","locator":"PDF第153–160页（第二部分A节）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-495e6778158c56513307","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec1b.srt 37:47–42:23、56:15–58:05","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-4b50a841b28f5f299f81","source_id":"s-29c9be334e2a1b214156","locator":"PDF 第 310–312 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-4b8e166645ad1f812fad","source_id":"s-11e51f256c08b77ff611","locator":"PDF 第 85–87 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-4d100e0e1f48595481df","source_id":"s-c93fedf601aabb638b89","locator":"L68–76；视频 12:51–15:10","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-4eafa74396b47f51b345","source_id":"s-39e9914fac33ac7e3e55","locator":"§1 同步与同时性，§3 坐标与时间变换","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-4f9efb84e7c886f8e412","source_id":"s-595ab4f859bbf03dd0db","locator":"Frequency Interpretations; Subjective and Objective Bayesianisms","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -87,6 +105,7 @@
 {"id":"e-50f696fd6dc24834c3a1","source_id":"s-ae1a20072cae50dcf927","locator":"index_split_000.html#p113 至 #p115（助成“我”的功能形成的镜子阶段）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-51af17387852e6d3cb25","source_id":"s-90903d518687e3c6873a","locator":"P1 06:33–06:46","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-520a35f44792dcb31aac","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec6a.srt 51:19.540–52:55.570、58:48.224–59:47.456","relation":"cites","source_status":"partially_reviewed","support_verified":null}
+{"id":"e-5221b8aa477ac1f9e235","source_id":"s-45ba679d10049ce464c1","locator":"PDF 第 203 页","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-5231e23ecc07e7139717","source_id":"s-2c7f53a18057457fb69c","locator":"第三部分，建立再就业服务中心和经费安排","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-54031a74b72a220798d1","source_id":"s-2d47c8ac1af31d813d92","locator":"P16 50:16.690–51:46.544","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-543071fd04c96255b113","source_id":"s-322355ae76393470b623","locator":"Launching Spark on YARN","relation":"cites","source_status":"partially_reviewed","support_verified":null}
@@ -104,21 +123,3 @@
 {"id":"e-61e2dfe14e2db24a6fff","source_id":"s-00ef062529170e9a6c15","locator":"出版社目录，Spiritual Exercises；Forms of Life and Forms of Discourse in Ancient Philosophy","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-63175de0250769c5a0a8","source_id":"s-2d47c8ac1af31d813d92","locator":"P1 04:02–05:45、13:37–15:32","relation":"cites","source_status":"partially_reviewed","support_verified":null}
 {"id":"e-6480fa78199888b86ff6","source_id":"s-b1ae8ae44e6996217a2a","locator":"P1 01:51–03:00","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-64b5d32b7c78e4773a31","source_id":"s-2aa6398759c19e2e0572","locator":"Abstract，Data and Methods，Comparative Analysis，Figs. 1–3","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-64cbdd1f083ff290fb0d","source_id":"s-9479c14cc0a6097f6c35","locator":"SET options","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-64e7e730fe43a96f3d45","source_id":"s-11d6416154f0923a5cc6","locator":"L507–514","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6533d0592e2b90ed5428","source_id":"s-29905bdfe68253542e05","locator":"L128–164，L1087–1105","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-65e7bea31251e9b64156","source_id":"s-11d6416154f0923a5cc6","locator":"L99–102","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6748052ca5bf51de1a01","source_id":"s-8ce1372e4104764cd04c","locator":"SrtCN/lec10a.srt 35:40.940–38:10.530、40:41.930–41:21.870","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6a8c996b56f4bb16fd9c","source_id":"s-135fbbcffcafed1aa2b7","locator":"OEBPS/Acem_9780307719232_epub_c05_r1.htm（第5章）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6ae7b098fe5a71fe05c1","source_id":"s-e37b287b53781759259f","locator":"Mapper 的 Combiner 与 Shuffle","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6b205bc0ec2acdb9433e","source_id":"s-90903d518687e3c6873a","locator":"P1 02:31–04:59","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6b24eb7548ca5994886d","source_id":"s-c2a27d0c0c09256012a5","locator":"PDF第1–3、23–24页（封面、书名、版权、目录）","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6b55e875871a0f309c7d","source_id":"s-549f25aff367e01c650f","locator":"1A Overview and Introduction to Lisp","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6c4a141f3d8f4a85ff32","source_id":"s-5be5b3df87ff9cc2f540","locator":"Transformations 与 Working with Key-Value Pairs","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6c51c94314c0ec6406cb","source_id":"s-2efdb727b4823b3d6787","locator":"Command reference","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6c6872ef93903df6d26f","source_id":"s-07a61a3434a3972d9134","locator":"P1 09:27–12:17","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6da45d93a3ce96f27c48","source_id":"s-94beb5b431d2749aa5d8","locator":"PDF 文件第 21 页，estrangement 与 essential dimension of history 段落","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6e0254823b351897735b","source_id":"s-2d47c8ac1af31d813d92","locator":"P4 19:34–23:10、59:54–61:30","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-6f33de705a5df3f59f19","source_id":"s-44c357c8d5cfbf5ad692","locator":"Import a specification","relation":"cites","source_status":"partially_reviewed","support_verified":null}
-{"id":"e-70ad8d5e9933f93ffc68","source_id":"s-fa9400a3ccf3f62d5e1e","locator":"节选开头 Hamlet 题辞与《共产党宣言》开篇讨论","relation":"cites","source_status":"partially_reviewed","support_verified":null}
