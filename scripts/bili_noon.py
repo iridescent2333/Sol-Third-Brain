@@ -1,5 +1,6 @@
 """Run the existing Windows noon task without a console, browser or inference service."""
 import argparse
+import re
 from collections import Counter
 import ctypes
 from datetime import datetime, timedelta, timezone
@@ -296,6 +297,30 @@ def collect(state, config, run, deadline, scheduled_date):
             break
 
 
+def prioritize(state, current, when, raw_root):
+    # Only source frontmatter in this repository. No private notes or user comments.
+    clips = set()
+    for path in raw_root.glob("*.md"):
+        if path.is_symlink():
+            continue
+        with path.open("r", encoding="utf-8-sig", errors="replace") as stream:
+            head = stream.read(4096)
+        if head.startswith("---"):
+            match = re.search(r"""(?m)^source:\s*["']?https://(?:www\.)?bilibili\.com/video/(BV[A-Za-z0-9]{10})(?=[/?#\s"']|$)""",
+                              head.split("\n---",1)[0])
+            if match:
+                clips.add(match[1])
+    for bv in sorted(clips):
+        state["queue"].setdefault(bv, dict(bvid=bv, discovered_at=when.isoformat(),
+            status="queued", attempts=0, lane="backlog", score=0))
+    for bv, item in state["queue"].items():
+        titles = " ".join(str(row.get("title","")) for row in current.get(bv,{}).values())
+        item["priority"] = (0 if bv in clips else 4 if item.get("last_error") else
+            1 if re.search(r"考研|数据结构|操作系统|计算机网络|计算机组成|高等数学|线性代数",titles)
+            else 2 if item["lane"]=="new" else 3)
+    return set(current) | clips
+
+
 def choose(state, current, config):
     lanes = {"new": [], "backlog": []}
     when = now().isoformat()
@@ -305,7 +330,15 @@ def choose(state, current, config):
             lanes[item["lane"]].append(item)
     for items in lanes.values():
         # Pop the oldest attempt, using metadata only to order the first look.
-        items.sort(key=lambda item: (item.get("last_attempt", ""), -item["score"], item["bvid"]), reverse=True)
+        items.sort(key=lambda item: (item.get("last_attempt") or item.get("discovered_at",""),
+                                     item.get("priority",3), -item["score"], item["bvid"]), reverse=True)
+    # Reserve at least half the budget for normal alternating lanes.
+    slots = config.get("max_videos", 0) // 2
+    fast = sorted((x for items in lanes.values() for x in items if x.get("priority",3)<2),
+                  key=lambda x:(x["priority"],x.get("last_attempt",""),x["discovered_at"],x["bvid"]))
+    for item in fast[:slots]:
+        lanes[item["lane"]].remove(item)
+        yield item
     lane = state["last_lane"]
     while any(lanes.values()):
         other = "new" if lane == "backlog" else "backlog"
@@ -407,9 +440,15 @@ def process(state, current, sources, config, run, deadline, cached_only):
             else:
                 item["status"] = "blocked" if item["attempts"] >= config["max_retries"] else "retry"
                 item["last_error"] = outcome
+                item["missing_pages"] = result.get("missing_pages", [])
+                run.setdefault("failure_reasons", {}).setdefault(outcome, 0)
+                run["failure_reasons"][outcome] += 1
                 if result.get("permission_needed_pages"):
                     item["caption_permission_needed_pages"] = result["permission_needed_pages"]
-                item["retry_after"] = (now() + timedelta(hours=2 ** item["attempts"])).isoformat()
+                delay = 2 ** item["attempts"]
+                if outcome in {"missing_parts","permission_required"}:
+                    delay *= 24
+                item["retry_after"] = (now() + timedelta(hours=delay)).isoformat()
                 run["failed_items"] += 1
         save_queue(state)
         if result.get("failure_code") in RATE_LIMITS:
@@ -456,6 +495,8 @@ def execute(args, run, deadline, scheduled_date):
     sources = published_sources(json.loads(raw))
     git_state(run, args.cached_only, deadline)
     when = now()
+    old_ids = set(state["queue"])
+    old_pending = {k for k,v in state["queue"].items() if v["status"]=="pending_semantic_review"}
     initial = candidates()
     counts = discover(state, initial, sources, when)
     save_queue(state)
@@ -479,7 +520,12 @@ def execute(args, run, deadline, scheduled_date):
     run["eligible_videos"] = len(discovered)
     run["duplicate_videos"] = sum(len(rows) - 1 for rows in discovered.values())
     save_queue(state)
-    exhausted = process(state, discovered, sources, config, run, deadline, args.cached_only)
+    eligible = prioritize(state, discovered, now(), ROOT/"Raw resources")
+    exhausted = process(state, eligible, sources, config, run, deadline, args.cached_only)
+    pending = {k for k,v in state["queue"].items() if v["status"]=="pending_semantic_review"}
+    run["queue_delta"] = dict(added=len(set(state["queue"])-old_ids), ready_for_review=len(pending-old_pending),
+        net_unreviewed=len(state["queue"])-len(pending)-len(old_ids)+len(old_pending),
+        priorities=dict(Counter(x["priority"] for x in state["queue"].values() if "priority" in x)))
     counts = Counter(item["status"] for item in state["queue"].values())
     run["queue_states"] = dict(counts)
     run["excluded_videos"] = counts["excluded"]
