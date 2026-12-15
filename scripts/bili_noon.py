@@ -423,7 +423,8 @@ def process(state, current, sources, config, run, deadline, cached_only):
             audio_limit = min(120, audio_budget) if bvid in audio_videos else 0
             interpreter = config["asr_python"] if audio_limit else None
             proc = stage(["scripts/bili_transcribe.py", bvid, "--scheduled", "--audio-seconds",
-                          str(audio_limit), "--cpu-threads", str(config["asr_cpu_threads"])], timeout, run,
+                          str(audio_limit), "--cpu-threads", str(config["asr_cpu_threads"]),
+                          "--cursor", item.get("page_cursor","")], timeout, run,
                          interpreter=interpreter)
             if proc.returncode == 0:
                 result = json.loads(proc.stdout)
@@ -440,6 +441,17 @@ def process(state, current, sources, config, run, deadline, cached_only):
         audio_budget = max(0, audio_budget - used)
         run["asr_audio_minutes"] += used / 60
         outcome = result["status"]
+        if "next_cursor" in result:
+            before_cursor = item.get("page_cursor","")
+            after_cursor = result["next_cursor"]
+            if not before_cursor or (after_cursor and before_cursor.split(":")[0]!=after_cursor.split(":")[0]):
+                item["missing_pages"] = []
+                item["caption_permission_needed_pages"] = []
+            item["page_cursor"] = after_cursor
+            for field,key in (("missing_pages","missing_pages"),("caption_permission_needed_pages","permission_needed_pages")):
+                item[field] = sorted(set(item.get(field,[])) | set(result.get(key,[])))
+            if outcome=="missing_parts" and item["caption_permission_needed_pages"]:
+                outcome="permission_required"
         if outcome == "excluded_duration":
             item["status"] = "excluded"
         else:
@@ -464,6 +476,10 @@ def process(state, current, sources, config, run, deadline, cached_only):
             if bundle and bundle["complete_parts"]:
                 item["status"] = "pending_semantic_review"
                 item.pop("last_error", None)
+            elif outcome == "pages_deferred":
+                item["status"] = "queued"
+                item["attempts"] = max(0,item["attempts"]-1)
+                run["page_batches_deferred"] = run.get("page_batches_deferred",0)+1
             elif outcome == "asr_in_progress":
                 item["status"] = "queued"
                 item["attempts"] = 0
@@ -472,11 +488,8 @@ def process(state, current, sources, config, run, deadline, cached_only):
             else:
                 item["status"] = "blocked" if item["attempts"] >= config["max_retries"] else "retry"
                 item["last_error"] = outcome
-                item["missing_pages"] = result.get("missing_pages", [])
                 run.setdefault("failure_reasons", {}).setdefault(outcome, 0)
                 run["failure_reasons"][outcome] += 1
-                if result.get("permission_needed_pages"):
-                    item["caption_permission_needed_pages"] = result["permission_needed_pages"]
                 delay = 2 ** item["attempts"]
                 if outcome in {"missing_parts","permission_required"}:
                     delay *= 24

@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
@@ -325,7 +326,7 @@ def existing_parts(target, bvid, pages):
 
 
 def transcribe(bvid, model_root, selected=None, imported=None, language=None, captions_only=False,
-               *, scheduled=False, audio_seconds=0, cpu_threads=2):
+               *, scheduled=False, audio_seconds=0, cpu_threads=2, cursor=""):
     view = get_view(bvid)
     pages = {int(page["page"]): page for page in view["pages"]}
     if scheduled and sum(int(page["duration"]) for page in pages.values()) <= 300:
@@ -352,6 +353,18 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
         parts = existing_parts(target, bvid, pages)
         model = None
         model_path = None
+        next_cursor = ""
+        if scheduled and selected is None:
+            layout = hashlib.sha256(json.dumps([(n,pages[n]["cid"],pages[n]["duration"])
+                                                 for n in chosen]).encode()).hexdigest()
+            previous, _, offset = cursor.partition(":")
+            start = int(offset) if previous==layout and offset.isdigit() else 0
+            if start >= len(chosen):
+                start = 0
+            pending = [i for i in range(start,len(chosen)) if chosen[i] not in parts]
+            if len(pending)>4:
+                next_cursor = f"{layout}:{pending[4]}"
+            chosen = [chosen[i] for i in pending[:4]]
         for number in chosen:
             if number in parts and number not in imported:
                 continue
@@ -362,6 +375,8 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
             else:
                 entry = approvals.get(f"{bvid}:{page['cid']}", {})
                 permitted = not scheduled or bool(entry.get("caption_permission_basis"))
+                if scheduled:
+                    time.sleep(1.6)
                 text = official_subtitles(bvid, page, permitted=permitted)
                 if text and text.get("permission_required"):
                     permission_needed.append(number)
@@ -435,7 +450,9 @@ def transcribe(bvid, model_root, selected=None, imported=None, language=None, ca
         if scheduled:
             return {"status": "transcribed" if len(parts) == len(pages) else
                     "asr_in_progress" if asr_in_progress else
+                    "pages_deferred" if next_cursor else
                     "permission_required" if permission_needed else "missing_parts",
+                    "next_cursor": next_cursor if not asr_in_progress else cursor,
                     "parts_expected": len(pages), "parts_available": len(parts),
                     "missing_pages": missing, "permission_needed_pages": permission_needed,
                     "asr_in_progress_pages": asr_in_progress,
@@ -459,6 +476,7 @@ def main():
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--scheduled", action="store_true", help="后台模式只转写经过许可登记的本机音频")
     parser.add_argument("--audio-seconds", type=int, default=0)
+    parser.add_argument("--cursor", default="")
     parser.add_argument("--cpu-threads", type=int, default=2)
     parser.add_argument("--part", type=int, action="append", help="指定分P，可重复。默认检查所有分P")
     parser.add_argument("--captions-only", action="store_true", help="缺少字幕时停止，关闭音频转写")
@@ -478,7 +496,7 @@ def main():
         if args.audio_seconds < 0 or not 1 <= args.cpu_threads <= 8:
             raise ValueError("后台资源预算无效")
         result = transcribe(args.bvid, args.model_dir, selected, imported, args.language, args.captions_only,
-                            scheduled=args.scheduled, audio_seconds=args.audio_seconds, cpu_threads=args.cpu_threads)
+                            scheduled=args.scheduled, audio_seconds=args.audio_seconds, cpu_threads=args.cpu_threads, cursor=args.cursor)
         if result is not None:
             print(json.dumps(result))
     except (PlatformError, HTTPError) as error:
