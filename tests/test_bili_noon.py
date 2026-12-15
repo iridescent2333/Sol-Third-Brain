@@ -18,6 +18,35 @@ A, B, C = "BV0000000001", "BV0000000002", "BV0000000003"
 
 
 class NoonTests(unittest.TestCase):
+    def test_clip_frontmatter_is_prioritized_without_body_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            raw=Path(folder)
+            (raw/"clip.md").write_text(f"---\nsource: https://www.bilibili.com/video/{A}/?p=3\n---\nsource: https://www.bilibili.com/video/{B}/",encoding="utf8")
+            state={"queue":{},"last_lane":"new"}
+            ids=noon.prioritize(state,{},noon.now(),raw)
+            self.assertEqual(ids,{A})
+            self.assertEqual(state["queue"][A]["priority"],0)
+            self.assertEqual(len(list(noon.choose(state,ids,noon.limits()))),1)
+            state["queue"][A]["status"]="blocked"
+            self.assertFalse(list(noon.choose(state,ids,noon.limits())))
+
+
+    def test_multipart_resume_and_layout_change(self):
+        view={"pages":[dict(page=n,cid=n+100,duration=100) for n in range(1,7)]}
+        with tempfile.TemporaryDirectory() as directory, patch.object(transcription,"HOME",Path(directory)), \
+                patch.object(transcription,"get_view",return_value=view), \
+                patch.object(transcription.time,"sleep"), \
+                patch.object(transcription,"official_subtitles",return_value=None):
+            first=transcription.transcribe(A,None,scheduled=True)
+            self.assertEqual(first["missing_pages"],[1,2,3,4])
+            self.assertEqual(first["status"],"pages_deferred")
+            last=transcription.transcribe(A,None,scheduled=True,cursor=first["next_cursor"])
+            self.assertEqual(last["missing_pages"],[5,6])
+            self.assertEqual(last["next_cursor"],"")
+            view["pages"][0]["cid"]=500
+            restart=transcription.transcribe(A,None,scheduled=True,cursor=first["next_cursor"])
+            self.assertEqual(restart["missing_pages"],[1,2,3,4])
+
     def test_migration_dedup_and_fair_resume(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(noon, "HOME", Path(directory)):
             noon.save(noon.HOME / "daily-queue.json", {"schema_version": 1, "known": [A],
