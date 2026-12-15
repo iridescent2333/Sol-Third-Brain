@@ -21,7 +21,7 @@ from knowledge import RELEASE, stable_id
 
 CN = timezone(timedelta(hours=8))
 BOQI = ACCOUNTS[1]
-VERSION = "bili-noon-1"
+VERSION = "bili-noon-2"
 RATE_LIMITS = {403, 412, 429, -352, -412}
 COMPLETE = {"all_audio_processed_asr_unreviewed", "all_parts_text_available_unreviewed"}
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
@@ -125,7 +125,8 @@ def transcript_bundle(bvid, source_id, previous):
     review = HOME / "pending_semantic_review" / f"{bvid}.jsonl"
     if (previous and previous.get("sha256") == checksum
             and previous.get("version") == VERSION and previous.get("source_id") == source_id
-            and review.is_file() and review.with_suffix(".coverage.json").is_file()):
+            and review.is_file() and review.with_suffix(".coverage.json").is_file()
+            and read(review.with_suffix(".coverage.json")).get("review_sha256")==sha256(review.read_bytes()).hexdigest()):
         return previous
     doc = json.loads(raw)
     if doc["schema_version"] != 1 or doc["bvid"] != bvid:
@@ -134,6 +135,9 @@ def transcript_bundle(bvid, source_id, previous):
     records = []
     chunks = []
     expected_pages = set()
+    coverage = []
+    if type(doc["part_count"]) is not int or doc["part_count"]<1:
+        raise ValueError("invalid part count")
     for part in doc["parts"]:
         cid = part["cid"]
         if type(cid) is not int or cid < 1 or cid in known_cids:
@@ -144,7 +148,26 @@ def transcript_bundle(bvid, source_id, previous):
         page = part["page"]
         if type(page) is not int or page < 1 or page in expected_pages:
             raise ValueError("invalid or duplicate video page")
-        expected_pages.add(page)
+        if page > doc["part_count"]:
+            raise ValueError("page exceeds expected parts")
+        duration = part["duration_seconds"]
+        if duration<=0:
+            raise ValueError("invalid duration")
+        end = 0
+        gaps = []
+        for cue in sorted(part["segments"],key=lambda x:x["start"]):
+            if not cue["text"].strip():
+                continue
+            if cue["start"]>end:
+                gaps.append([end,min(duration,cue["start"])])
+            end = max(end,min(duration,cue["end"]))
+        if end<duration:
+            gaps.append([end,duration])
+        if end>0:
+            expected_pages.add(page)
+        coverage.append(dict(page=page,cid=cid,duration_seconds=duration,method=part["method"],
+            language=part.get("language"),uncovered_intervals=gaps,
+            text_time_ratio=1-sum(b-a for a,b in gaps)/duration))
         group = []
         characters = 0
         last_end = None
@@ -179,17 +202,20 @@ def transcript_bundle(bvid, source_id, previous):
             last_end = end
         if group:
             chunks.append(chunk(group, source_id, cid, page))
+    complete = doc["completeness"] in COMPLETE and expected_pages == set(range(1,doc["part_count"]+1))
     write_atomic(review, map(serialize, records))
     save(review.with_suffix(".coverage.json"),
          {"source_id": source_id, "source_url": f"https://www.bilibili.com/video/{bvid}/",
           "corpus_sha256": checksum, "processing_version": VERSION,
-          "status": "pending_semantic_review", "visual_coverage": "unknown",
+          "status": "pending_semantic_review" if complete else "PARTIAL_CONTENT",
+          "visual_coverage": "unknown","parts":coverage,
+          "review_sha256":sha256(review.read_bytes()).hexdigest(),
           "expected_parts": doc["part_count"], "pages_with_text": sorted(expected_pages),
           "chunks": chunks})
     return {"sha256": checksum, "version": VERSION, "source_id": source_id,
             "segments": len(records), "parts": len(known_cids), "expected_parts": doc["part_count"],
             "methods": dict(Counter(part["method"] for part in doc["parts"])),
-            "complete_parts": doc["completeness"] in COMPLETE}
+            "complete_parts": complete}
 
 
 def chunk(records, source, cid, page):
@@ -366,8 +392,14 @@ def process(state, current, sources, config, run, deadline, cached_only):
         if bundle != old:
             item["transcript"] = bundle
             item["processed_at"] = now().isoformat()
-            run["prepared_transcripts"] += 1
-            item["status"] = "pending_semantic_review" if bundle["complete_parts"] else "queued"
+            if old and old.get("sha256")==bundle["sha256"]:
+                run["coverage_rechecked"] = run.get("coverage_rechecked",0)+1
+            else:
+                run["prepared_transcripts"] += 1
+            if bundle["complete_parts"]:
+                item["status"] = "pending_semantic_review"
+            elif item["status"] not in ("retry","blocked","quarantined"):
+                item["status"] = "queued"
             save_queue(state)
     if cached_only or (state.get("network_not_before") or "") > now().isoformat():
         return False
