@@ -66,7 +66,26 @@ def load_queue():
 
 
 def save_queue(state):
-    save(HOME / "daily-queue.json", state)
+    for delay in (2, 5, None):
+        try:
+            save(HOME / "daily-queue.json", state)
+            return
+        except PermissionError as error:
+            if delay is None or getattr(error, "winerror", None) not in (5, 32):
+                raise
+            time.sleep(delay)
+
+
+def failed_snapshot(run):
+    run.update(remaining_queue=None,pending_review=None,queue_states=None,queue_read="unavailable")
+    try:
+        state=read(HOME / "daily-queue.json")
+        counts=Counter(item["status"] for item in state["queue"].values())
+        run.update(queue_states=dict(counts),queue_read="last_saved",
+                   pending_review=counts["pending_semantic_review"],
+                   remaining_queue=sum(counts[key] for key in ("queued","retry","blocked","fetching","quarantined")))
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        pass
 
 
 def candidates():
@@ -613,6 +632,7 @@ def main():
                 run["status"] = execute(args, run, clock + min(1800, args.deadline_seconds), scheduled.date())
             except Exception as error:
                 run["status"] = "failed"
+                failed_snapshot(run)
                 run["errors"].append(type(error).__name__)
                 with (HOME / "noon-stderr.log").open("a", encoding="utf8") as stream:
                     import traceback
